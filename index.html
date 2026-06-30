@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Para ti</title>
+<style>
+  * {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+  }
+
+  html, body {
+    height: 100%;
+    width: 100%;
+    overflow: hidden;
+    font-family: 'Segoe UI', 'Helvetica Neue', Arial, sans-serif;
+  }
+
+  body {
+    background: #0a0a0a;
+    transition: background 1.4s ease;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+  }
+
+  body.final-screen {
+    background: linear-gradient(160deg, #ffe3ec, #ffd6e8, #ffeef5);
+  }
+
+  .stars {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    pointer-events: none;
+  }
+
+  .star {
+    position: absolute;
+    background: rgba(255,255,255,0.7);
+    border-radius: 50%;
+    animation: twinkle 3s infinite ease-in-out;
+  }
+
+  @keyframes twinkle {
+    0%, 100% { opacity: 0.2; }
+    50% { opacity: 1; }
+  }
+
+  .container {
+    position: relative;
+    width: 100%;
+    max-width: 480px;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+  }
+
+  .screen {
+    position: absolute;
+    width: 100%;
+    max-width: 440px;
+    text-align: center;
+    opacity: 0;
+    transform: translateY(30px) scale(0.96);
+    pointer-events: none;
+    transition: opacity 0.8s ease, transform 0.8s ease;
+  }
+
+  .screen.active {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+    pointer-events: auto;
+  }
+
+  .emoji {
+    font-size: 56px;
+    display: block;
+    margin-bottom: 24px;
+    animation: floaty 3s ease-in-out infinite;
+  }
+
+  @keyframes floaty {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-12px); }
+  }
+
+  .message {
+    color: #ffd6e8;
+    font-size: 24px;
+    line-height: 1.5;
+    font-weight: 400;
+    text-shadow: 0 2px 12px rgba(0,0,0,0.5);
+  }
+
+  .signature {
+    margin-top: 28px;
+    color: rgba(255,255,255,0.65);
+    font-size: 15px;
+    font-style: italic;
+  }
+
+  .btn-next {
+    margin-top: 48px;
+    background: rgba(255,255,255,0.12);
+    border: 1px solid rgba(255,255,255,0.35);
+    color: #fff;
+    padding: 12px 32px;
+    border-radius: 30px;
+    font-size: 15px;
+    cursor: pointer;
+    transition: background 0.3s ease, transform 0.2s ease;
+    letter-spacing: 0.5px;
+  }
+
+  .btn-next:hover {
+    background: rgba(255,255,255,0.25);
+    transform: scale(1.05);
+  }
+
+  .dots {
+    position: absolute;
+    bottom: 30px;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    gap: 8px;
+    z-index: 5;
+  }
+
+  .dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.3);
+    transition: background 0.3s ease, transform 0.3s ease;
+  }
+
+  .dot.active {
+    background: #fff;
+    transform: scale(1.3);
+  }
+
+  body.final-screen .dots { display: none; }
+
+  /* Pantalla final */
+  .final {
+    display: none;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  body.final-screen .final {
+    display: flex;
+    opacity: 1;
+    transform: translateY(0) scale(1);
+    pointer-events: auto;
+  }
+
+  body.final-screen .screen:not(.final-screen-content) {
+    display: none;
+  }
+
+  .flower {
+    width: 160px;
+    height: 160px;
+    margin-bottom: 28px;
+    animation: bloom 1.6s ease forwards, floaty 4s ease-in-out infinite 1.6s;
+  }
+
+  @keyframes bloom {
+    0% { transform: scale(0) rotate(-30deg); opacity: 0; }
+    100% { transform: scale(1) rotate(0deg); opacity: 1; }
+  }
+
+  .final-text {
+    color: #c9577e;
+    font-size: 26px;
+    font-weight: 500;
+    line-height: 1.5;
+  }
+
+  .final-sub {
+    margin-top: 16px;
+    color: #b88a98;
+    font-size: 16px;
+    font-style: italic;
+  }
+
+  .petal {
+    position: absolute;
+    font-size: 22px;
+    opacity: 0;
+    pointer-events: none;
+    z-index: 999;
+    top: -40px;
+    animation-name: petalFall;
+    animation-timing-function: ease-in;
+    animation-fill-mode: forwards;
+  }
+
+  @keyframes petalFall {
+    0% { transform: translateY(0) rotate(0deg); opacity: 0; }
+    10% { opacity: 1; }
+    100% { transform: translateY(110vh) rotate(360deg); opacity: 0.9; }
+  }
+</style>
+</head>
+<body>
+
+<div class="stars" id="stars"></div>
+
+<div class="container">
+
+  <div class="screen final-screen-content final" id="finalScreen">
+    <svg class="flower" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+      <g transform="translate(100,100)">
+        <ellipse cx="0" cy="-45" rx="26" ry="40" fill="#f4a6c1" transform="rotate(0)"/>
+        <ellipse cx="0" cy="-45" rx="26" ry="40" fill="#f4a6c1" transform="rotate(72)"/>
+        <ellipse cx="0" cy="-45" rx="26" ry="40" fill="#f4a6c1" transform="rotate(144)"/>
+        <ellipse cx="0" cy="-45" rx="26" ry="40" fill="#f4a6c1" transform="rotate(216)"/>
+        <ellipse cx="0" cy="-45" rx="26" ry="40" fill="#f4a6c1" transform="rotate(288)"/>
+        <circle cx="0" cy="0" r="22" fill="#e8527d"/>
+      </g>
+      <path d="M100,150 Q95,175 100,200" stroke="#7bbf6a" stroke-width="4" fill="none"/>
+      <path d="M100,170 Q85,175 78,165" stroke="#7bbf6a" stroke-width="3" fill="none"/>
+      <path d="M100,180 Q115,185 122,175" stroke="#7bbf6a" stroke-width="3" fill="none"/>
+    </svg>
+    <p class="final-text">❤️ José Luis, pase lo que pase, deseo que seas muy feliz.<br>Gracias por haber llegado hasta aquí, y espero que me des una segunda oportunidad.</p>
+  </div>
+
+  <!-- Pantallas 1-9 -->
+  <div class="screen" data-index="0">
+    <span class="emoji">❤️</span>
+    <p class="message" style="color:#ffc2d1;">Hola, José Luis. Si estás leyendo esto, es porque hice esta pagina pensando en ti.</p>
+    <button class="btn-next" onclick="nextScreen()">Siguiente</button>
+  </div>
+
+  <div class="screen" data-index="1">
+    <span class="emoji">🌸</span>
+    <p class="message" style="color:#ffcbe1;">José Luis, quería encontrar una forma diferente de decirte lo que siento.</p>
+    <button class="btn-next" onclick="nextScreen()">Siguiente</button>
+  </div>
+
+  <div class="screen" data-index="2">
+    <span class="emoji">💭</span>
+    <p class="message" style="color:#cdb8ff;">Sé que las cosas entre nosotros no terminaron como me hubiera gustado.</p>
+    <button class="btn-next" onclick="nextScreen()">Siguiente</button>
+  </div>
+
+  <div class="screen" data-index="3">
+    <span class="emoji">💔</span>
+    <p class="message" style="color:#ffb3c6;">Si en algún momento te hice sentir mal, de verdad te pido perdón.</p>
+    <button class="btn-next" onclick="nextScreen()">Siguiente</button>
+  </div>
+
+  <div class="screen" data-index="4">
+    <span class="emoji">🤍</span>
+    <p class="message" style="color:#d9d9ff;">No hice esta pagina para presionarte, solo para expresarme con sinceridad.</p>
+    <button class="btn-next" onclick="nextScreen()">Siguiente</button>
+  </div>
+
+  <div class="screen" data-index="5">
+    <span class="emoji">🌟</span>
+    <p class="message" style="color:#fff3b0;">Eres una persona importante para mí, y quería que lo supieras.</p>
+    <button class="btn-next" onclick="nextScreen()">Siguiente</button>
+  </div>
+
+  <div class="screen" data-index="6">
+    <span class="emoji">😊</span>
+    <p class="message" style="color:#b9f6d0;">Extraño compartirnos videos aunque solo haya pasado un dia jaja :C.</p>
+    <button class="btn-next" onclick="nextScreen()">Siguiente</button>
+  </div>
+
+  <div class="screen" data-index="7">
+    <span class="emoji">💖</span>
+    <p class="message" style="color:#ffc2d1;">Si algún día quieres hablar conmigo, estaré dispuesto escucharte.</p>
+    <button class="btn-next" onclick="nextScreen()">Siguiente</button>
+  </div>
+
+  <div class="screen" data-index="8">
+    <span class="emoji">🫶</span>
+    <p class="message" style="color:#bae1ff;">Gracias por recorrer esta pequeña pagina y leer cada mensaje.</p>
+    <button class="btn-next" onclick="nextScreen()">Ver el último mensaje</button>
+  </div>
+
+</div>
+
+<div class="dots" id="dots"></div>
+
+<script>
+  const totalScreens = 9; // pantallas 0 a 8 (la 9na es la final especial)
+  let current = 0;
+
+  const screens = document.querySelectorAll('.screen[data-index]');
+  const dotsContainer = document.getElementById('dots');
+  const body = document.body;
+
+  // crear estrellas de fondo
+  const starsContainer = document.getElementById('stars');
+  for (let i = 0; i < 60; i++) {
+    const star = document.createElement('div');
+    star.className = 'star';
+    const size = Math.random() * 2 + 1;
+    star.style.width = size + 'px';
+    star.style.height = size + 'px';
+    star.style.left = Math.random() * 100 + '%';
+    star.style.top = Math.random() * 100 + '%';
+    star.style.animationDelay = Math.random() * 3 + 's';
+    starsContainer.appendChild(star);
+  }
+
+  // crear puntos indicadores
+  for (let i = 0; i < totalScreens; i++) {
+    const dot = document.createElement('div');
+    dot.className = 'dot';
+    dotsContainer.appendChild(dot);
+  }
+  const dots = document.querySelectorAll('.dot');
+
+  function showScreen(index) {
+    screens.forEach(s => s.classList.remove('active'));
+    dots.forEach(d => d.classList.remove('active'));
+    screens[index].classList.add('active');
+    dots[index].classList.add('active');
+  }
+
+  function nextScreen() {
+    current++;
+    if (current < totalScreens) {
+      showScreen(current);
+    } else {
+      goToFinal();
+    }
+  }
+
+  function goToFinal() {
+    body.classList.add('final-screen');
+    launchPetals();
+  }
+
+  function launchPetals() {
+    const petalsEmojis = ['🌸','💗','🌷'];
+    for (let i = 0; i < 22; i++) {
+      setTimeout(() => {
+        const petal = document.createElement('div');
+        petal.className = 'petal';
+        petal.textContent = petalsEmojis[Math.floor(Math.random() * petalsEmojis.length)];
+        petal.style.left = Math.random() * 100 + '%';
+        petal.style.fontSize = (16 + Math.random() * 16) + 'px';
+        petal.style.animationDuration = (3.5 + Math.random() * 2.5) + 's';
+        document.body.appendChild(petal);
+        setTimeout(() => petal.remove(), 7000);
+      }, i * 180);
+    }
+  }
+
+  showScreen(0);
+</script>
+
+</body>
+</html>
